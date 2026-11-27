@@ -145,6 +145,7 @@ backups/zve10-raw-emmc-<时间戳>/
 - [服务模式](docs/service-mode.zh-CN.md)
 - [root 终端](docs/root-terminal.zh-CN.md)
 - [FileControl 读取路径](docs/filecontrol-read.zh-CN.md)（含可选的 Jiritsu 路径）
+- [文件上传 `upload-file`](docs/upload-file.zh-CN.md)（2.02 / 2.03，限 `/setting/zvc/`）
 - [备份方法](docs/backup-method.zh-CN.md)
 - [校验](docs/verification.zh-CN.md)
 - [BootROM dump](docs/bootrom-dump.zh-CN.md)

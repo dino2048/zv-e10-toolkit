@@ -50,6 +50,9 @@ DENY = (
     (r"\bdate\b.*\s(-s\b|--set)", "setting the clock"),
     (r"\bdmesg\b.*\s-c\b", "clearing the kernel log"),
 )
+# Owner-authorized exception (--allow-usr-remount): exactly these two
+# commands, nothing else. Mirrors the 5GHz installer's /usr remount step.
+USR_REMOUNT = re.compile(r"^\s*mount\s+-o\s+remount,(rw|ro)\s+/usr\s*$")
 READ_ONLY = re.compile(
     r"^\s*(busybox\s+)?(cat|ls|find|ps|du|df|grep|head|tail|wc|sha256sum|"
     r"md5sum|stat|readlink|pwd|uptime|date|uname|free|echo|id|dmesg)\b"
@@ -67,13 +70,16 @@ CLIENT_GID = None
 
 
 def refuse_reason(command: str, write_mode: bool = False,
-                  allow_module_ops: bool = False):
+                  allow_module_ops: bool = False,
+                  allow_usr_remount: bool = False):
     if "\n" in command or "\r" in command:
         return "single-line commands only"
     if not command.isascii():
         return "ASCII only"
     if len(command) > 200:
         return "command too long (max 200)"
+    if allow_usr_remount and USR_REMOUNT.match(command):
+        return None
     low = command.lower()
     for pattern, why in DENY:
         if why == "kernel module operation" and allow_module_ops:
@@ -155,7 +161,14 @@ def publish(path: Path, obj: dict) -> None:
     os.chmod(temp, 0o600)
     if common.host_is_root() and CLIENT_UID is not None:
         os.chown(temp, CLIENT_UID, CLIENT_GID)
-    temp.replace(path)
+    for attempt in range(10):
+        try:
+            temp.replace(path)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(0.05)
 
 
 def prepare_session(path: Path) -> Path:
@@ -189,7 +202,8 @@ def prepare_session(path: Path) -> Path:
 
 
 def serve(session: Path, write_mode: bool, allow_module_ops: bool,
-          driver: str, backend_name='terminal', firmware='2.02', authorized_exec=False) -> None:
+          driver: str, backend_name='terminal', firmware='2.02',
+          authorized_exec=False, allow_usr_remount: bool = False) -> None:
     if firmware == '2.03' and backend_name != 'jiritsu':
         raise ValueError('2.03 requires the Jiritsu backend')
     if backend_name == 'jiritsu' and not authorized_exec:
@@ -204,10 +218,13 @@ def serve(session: Path, write_mode: bool, allow_module_ops: bool,
         scope += "; OWNER-AUTHORIZED: read-only allow-list lifted for this session"
     if allow_module_ops:
         scope += "; OWNER-AUTHORIZED: insmod/rmmod permitted for this session"
+    if allow_usr_remount:
+        scope += "; OWNER-AUTHORIZED: only 'mount -o remount,rw|ro /usr' permitted"
     state = {
         "state": "connecting",
         "write_mode": write_mode,
         "module_ops_authorized": allow_module_ops,
+        "usr_remount_authorized": allow_usr_remount,
         "idle_timeout_seconds": IDLE_TIMEOUT,
         "scope": scope,
         "commands_completed": 0,
@@ -215,6 +232,12 @@ def serve(session: Path, write_mode: bool, allow_module_ops: bool,
         "backend": backend_name,
         "firmware": firmware,
     }
+    if write_mode:
+        # Verified single-file transfer: SET_FILE2 on Jiritsu, FileControl
+        # WRITE on the 2.02 terminal backend. See zve10_upload.py for scope.
+        state["upload"] = {"action": "upload-file", "max_bytes": 65536,
+                           "dest_scope": "/setting/zvc/",
+                           "backend": backend_name}
     publish(session / "state.json", state)
 
     def callback(camera):
@@ -286,6 +309,10 @@ def serve(session: Path, write_mode: bool, allow_module_ops: bool,
                     if handler is None and action in ("backup-read", "backup-write"):
                         from zve10_backup_properties import dispatch
                         handler = dispatch
+                    if action == 'upload-file':
+                        from zve10_upload import dispatch as upload_dispatch
+                        def handler(cam, req, sess, wm, _backend=backend):
+                            return upload_dispatch(cam, req, sess, wm, _backend)
                     if handler is not None and action != "shell":
                         try:
                             state["state"] = "executing"
@@ -311,7 +338,8 @@ def serve(session: Path, write_mode: bool, allow_module_ops: bool,
                         publish(responses / request_path.name,
                                 {"error": "bad command field"})
                         continue
-                    reason = refuse_reason(command, write_mode, allow_module_ops)
+                    reason = refuse_reason(command, write_mode, allow_module_ops,
+                                           allow_usr_remount)
                     if reason:
                         state["refused_count"] += 1
                         publish(responses / request_path.name,
@@ -373,6 +401,8 @@ def main() -> None:
                         help="UID that owns the request queue (set by the run script)")
     parser.add_argument("--owner-authorized-write", action="store_true",
                         help="lift the read-only allow-list for this session")
+    parser.add_argument("--allow-usr-remount", action="store_true",
+                        help="owner-authorized: permit exactly 'mount -o remount,rw|ro /usr'")
     parser.add_argument("--allow-module-swap", action="store_true",
                         help="also allow insmod/rmmod (requires write mode)")
     parser.add_argument("--driver", default="libusb")
@@ -391,6 +421,8 @@ def main() -> None:
     if args.idle_timeout <= 0:
         raise SystemExit("--idle-timeout must be positive")
     IDLE_TIMEOUT = args.idle_timeout
+    if args.allow_usr_remount and not args.owner_authorized_write:
+        raise SystemExit("--allow-usr-remount requires --owner-authorized-write")
     if args.allow_module_swap and not args.owner_authorized_write:
         raise SystemExit("--allow-module-swap requires --owner-authorized-write")
     if args.firmware == '2.03' and args.backend != 'jiritsu':
@@ -441,7 +473,8 @@ def main() -> None:
                       flush=True)
                 serve(session, args.owner_authorized_write,
                       args.allow_module_swap, args.driver, args.backend, args.firmware,
-                      args.owner_authorized_exec)
+                      args.owner_authorized_exec,
+                      allow_usr_remount=args.allow_usr_remount)
     finally:
         if common.host_is_root() and CLIENT_UID is not None:
             common.restore_owner(pointer)

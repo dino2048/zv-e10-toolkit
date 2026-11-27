@@ -157,6 +157,7 @@ disk and hashed again before being renamed into place.
 - [Service mode](docs/service-mode.md)
 - [Root terminal](docs/root-terminal.md)
 - [FileControl read path](docs/filecontrol-read.md) (includes the optional Jiritsu path)
+- [File upload `upload-file`](docs/upload-file.md) (2.02 / 2.03, `/setting/zvc/` only)
 - [Backup method](docs/backup-method.md)
 - [Verification](docs/verification.md)
 - [BootROM dump](docs/bootrom-dump.md)

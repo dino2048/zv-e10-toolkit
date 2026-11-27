@@ -14,7 +14,9 @@ it.  ``exit`` or ``quit`` closes the session.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import sys
 import time
 import uuid
@@ -74,6 +76,40 @@ def submit(session: Path, payload: dict, timeout: float = 45.0) -> dict:
     return {"error": "timed out waiting for the camera"}
 
 
+def stage_upload(session: Path, source: Path, dest: str, mode: str,
+                 timeout: float = 45.0) -> dict:
+    """Place one local file in the private session and ask the camera to store it.
+
+    Only the session directory is used as the host staging area; the server
+    validates the destination and reads the payload back before answering.
+    """
+    data = Path(source).read_bytes()
+    if not 0 < len(data) <= 65536:
+        raise ValueError('upload size must be 1..65536 bytes')
+    uploads = session / 'uploads'
+    uploads.mkdir(mode=0o700, exist_ok=True)
+    name = uuid.uuid4().hex + '.bin'
+    staged = uploads / name
+    staged.write_bytes(data)
+    try:
+        os.chmod(staged, 0o600)
+    except OSError:
+        pass
+    try:
+        return submit(session, {
+            'action': 'upload-file',
+            'source': name,
+            'dest': dest,
+            'sha256': hashlib.sha256(data).hexdigest(),
+            'mode': mode,
+        }, timeout)
+    finally:
+        try:
+            staged.unlink()
+        except OSError:
+            pass
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session-dir", help="session directory (default: session/latest.txt)")
@@ -83,7 +119,15 @@ def main() -> None:
     parser.add_argument("--timeout", type=float, default=45.0)
     requests.add_argument('--cancel-backup', action='store_true',
                         help='request cancellation at the next data-block boundary')
+    requests.add_argument('--upload-file', type=Path,
+                        help='upload one local file (1..65536 bytes) through the session')
+    parser.add_argument('--upload-dest',
+                        help='camera path for --upload-file, e.g. /setting/zvc/file.bin')
+    parser.add_argument('--upload-mode', choices=('600', '644', '755'), default='644',
+                        help='file mode for the uploaded file (default: 644)')
     args = parser.parse_args()
+    if (args.upload_file is None) != (args.upload_dest is None):
+        parser.error('--upload-file and --upload-dest must be used together')
     payload = None
     if args.request_json is not None or args.request_file is not None:
         try:
@@ -111,6 +155,17 @@ def main() -> None:
         time.sleep(0.5)
     else:
         raise SystemExit("session was not ready within 60 seconds")
+
+    if args.upload_file is not None:
+        try:
+            result = stage_upload(session, args.upload_file, args.upload_dest,
+                                  args.upload_mode, args.timeout)
+        except (OSError, ValueError) as exc:
+            raise SystemExit('upload failed before submission: ' + str(exc))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if "error" in result or "refused" in result:
+            raise SystemExit(1)
+        return
 
     if payload is not None:
         result = submit(session, payload, timeout=args.timeout)
