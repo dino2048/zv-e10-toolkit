@@ -41,6 +41,10 @@ Read README.md and [the session workflow](linux/docs/agent-workflow.md) ([中文
 3. Use normal close. Jiritsu removes/verifies run.sh, libJit.so and out.txt while its RAM child remains alive. Wait for state=closed, service_returned=true and loader_files_removed=true; separately verify any dedicated mount cleanup. Legacy terminal uses terminal_closed=true.
 4. Ask the owner to switch off, wait for access lamp, unplug USB and remove the battery for about 30 seconds. This ends the remaining RAM shell. Do not terminate it first and then attempt GET_FILE cleanup: that ordering repeatedly timed out on the tested device; the internal cause is unresolved.
 
+### Existing loader workspace recovery
+
+If `JiritsuBackend.start()` reports `Existing loader workspace: inspect it before starting; no overwrite`, do not delete or overwrite `/tmp/jiritsu/` by hand and never instruct the owner to. Run the read-only `host/zve10_loader_workspace.py inspect --firmware 2.03` first and report which of the three paths exist and whether `libJit.so` matches the built-in loader. Only after the owner removes the battery for at least 30 seconds, run `reset --firmware 2.03 --confirm-cold-boot` once. The overwrite-trigger path has no 2.03 hardware validation yet; if the result is `reset-unconfirmed`, stop and preserve the camera state instead of repeating it.
+
 A physically connected cable does not prove USB enumeration. Inspect host state once (on macOS, `ioreg -p IOUSB -w 0`) and distinguish absent enumeration, service authentication failure, unsupported commands and transfer failure. If absent after session exit, a USB replug may be needed; a RAM shell may still exist. Do not infer a lost root from absent USB. Inspect preserved state before any new loader upload. State cleanup flags are per session, not evidence from a prior run.
 
 Keep firmware, raw backups, device identity, credentials, keys and runtime logs private. Do not push or publish without the owner's instruction. State what was actually validated and what remains unknown.

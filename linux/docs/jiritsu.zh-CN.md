@@ -62,6 +62,26 @@ root 默认每次读取 512 KiB 到内存；设置 `chunk_kib=4096` 时，先检
 
 Windows 默认使用 `host/zve10_senser.py`，按响应头声明的长度读取，核对序号与功能码，交换失败后停止使用该通道。macOS/Linux 保留原读取器。排查兼容性时可用 `ZVE10_SENSER_FRAMING=stock` 或 `length` 强制选择；一般使用无需设置。
 
+## Loader 工作区检查与重置
+
+会话在删除 `run.sh/libJit.so/out.txt` 之前中断（进程被杀、USB 掉线、先断电）时，由于 `/tmp` 由 eMMC 承载，这三个文件会留在相机里，之后每次启动都报 `Existing loader workspace: inspect it before starting; no overwrite`。这是有意的防覆盖保护，不要手动删除或覆盖这些文件。
+
+`host/zve10_loader_workspace.py` 只处理这三个固定路径：
+
+```sh
+# 只读：MOUNT 后逐个读取，输出是否存在、字节数和 SHA-256
+.venv/bin/python -B host/zve10_loader_workspace.py inspect --firmware 2.03
+
+# 显式清理：先取电池约 30 秒，再带确认开关运行
+.venv/bin/python -B host/zve10_loader_workspace.py reset --firmware 2.03 --confirm-cold-boot
+```
+
+Windows 将 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
+
+`reset` 的步骤：核对固件两次 → MOUNT → 若 `libJit.so` 已存在则比对其 SHA-256，不匹配立即中止 → 把清理脚本写入 `run.sh` 并回读 → 重写内置 `libJit.so` 触发 loader（跳过回读）→ 轮询三个路径直到都不存在。超时会列出仍存在的路径并以非零退出；失败不重试，文件状态与执行前相同。
+
+> **未验证**：2.03 上"覆盖 `libJit.so` 是否再次触发执行"尚无实机证据。首次实机验证前请把它当作可回退的尝试；若返回 `reset-unconfirmed`，保留现场，不要反复运行。
+
 ## 结束和断电
 
 客户端输入 `exit` 或提交 `close`。先删除并确认 `run.sh/libJit.so/out.txt` 不存在，再退出服务；等待 `state=closed`、`service_returned=true`、`loader_files_removed=true`。随后关机、拔 USB、取电池约 30 秒，结束剩余的内存进程。

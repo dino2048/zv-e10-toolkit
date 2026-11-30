@@ -64,6 +64,26 @@ Windows uses `host/zve10_senser.py` to read the declared reply length, check seq
 
 Startup publishes the root-ready file only after the shell status and PID have been written, using a temporary file and rename in the same RAM directory. The host polls an absent or incomplete marker within the existing 15-second wait window. A complete UID record must contain four zero values; a non-root UID, other read/USB error, or timeout still stops startup without another loader upload. The last successfully read marker is retained privately as `root-ready-last.txt` on success, a non-root result, or timeout; if a later RuntimeError interrupts polling, the preceding marker is retained too. State distinguishes confirmation, non-root, read error and timeout. This change has offline regression coverage; hardware validation of this version is pending.
 
+## Inspect and reset the loader workspace
+
+If a session ends before `run.sh`/`libJit.so`/`out.txt` are removed (killed host process, USB loss, power removed first), the files stay on the camera because `/tmp` is eMMC-backed. Every later start then reports `Existing loader workspace: inspect it before starting; no overwrite`. This guard is intentional: never delete or overwrite these files by hand.
+
+`host/zve10_loader_workspace.py` handles only those three fixed paths:
+
+```sh
+# Read-only: mount, read each path, print existence, size and SHA-256
+.venv/bin/python -B host/zve10_loader_workspace.py inspect --firmware 2.03
+
+# Explicit reset: remove the battery for about 30 seconds first, then confirm
+.venv/bin/python -B host/zve10_loader_workspace.py reset --firmware 2.03 --confirm-cold-boot
+```
+
+On Windows use `.venv\Scripts\python.exe` instead of `.venv/bin/python`.
+
+`reset` verifies the firmware twice, mounts the workspace, compares an existing `libJit.so` with the built-in loader and stops on a mismatch, writes a cleanup script to `run.sh` with readback, rewrites the built-in `libJit.so` to trigger the loader (no readback), then polls until all three paths are absent. A timeout lists the remaining paths and exits non-zero. It does not retry; a failed attempt leaves the files as they were.
+
+> **Not yet validated**: whether rewriting an existing `libJit.so` triggers execution again has no hardware evidence on 2.03. Treat the first run as a reversible attempt; if it reports `reset-unconfirmed`, preserve the state and do not repeat it.
+
 ## Close and remove power
 
 Use the client `exit` or a structured `close`. The backend removes and verifies removal of `run.sh`, `libJit.so` and `out.txt` **before** ending the service. Wait for `state: closed`, `service_returned: true`, `loader_files_removed: true`. Then switch off, unplug USB and remove the battery for about 30 seconds. The remaining RAM process ends with power removal.
