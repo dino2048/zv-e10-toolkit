@@ -26,12 +26,15 @@ PATHS = ('/tmp/jiritsu/run.sh', '/tmp/jiritsu/libJit.so', '/tmp/jiritsu/out.txt'
 LOADER = PATHS[1]
 ABSENT = '0x10000006'
 
-# Delete the loader's own output first and run.sh last, so an interpreter that
-# re-opens the script by name still finds it until the work is done.
+# Delete run.sh last, then keep the child process alive until the host finishes
+# its GET_FILE readback and the camera is power-cycled. Exiting the child first
+# reproducibly causes subsequent GET_FILE calls to time out over USB (see
+# JiritsuBackend.close()).
 CLEANUP = (
     b'#!/bin/sh\n'
     b'cd /\n'
     b'rm -f /tmp/jiritsu/libJit.so /tmp/jiritsu/out.txt /tmp/jiritsu/run.sh\n'
+    b'while :; do sleep 60; done\n'
 )
 
 
@@ -100,7 +103,12 @@ def reset_workspace(camera, timeout=20.0, sleep=0.5):
     while True:
         remaining = [row['path'] for row in inspect_workspace(camera) if row['exists']]
         if not remaining:
-            return {'result': 'reset-ok', 'before': before, 'remaining': []}
+            return {
+                'result': 'reset-ok',
+                'requires_power_cycle': True,
+                'before': before,
+                'remaining': [],
+            }
         if time.monotonic() >= deadline:
             return {'result': 'reset-unconfirmed', 'before': before, 'remaining': remaining}
         time.sleep(sleep)

@@ -75,6 +75,8 @@ class LoaderWorkspaceTests(unittest.TestCase):
             lw.prepare(cam, '2.03')
             result = lw.reset_workspace(cam, timeout=1, sleep=0)
         self.assertEqual(result['result'], 'reset-ok')
+        self.assertTrue(result['requires_power_cycle'])
+        self.assertIn(b'while :; do sleep 60; done\n', lw.CLEANUP)
         self.assertEqual([code for code, _ in events], [2, 15, 16])
         self.assertEqual(events[1][1], b'\0' + lw.LOADER.encode('ascii') + b'\0')
         self.assertTrue(events[2][1].startswith(b'\0\xff\0'))

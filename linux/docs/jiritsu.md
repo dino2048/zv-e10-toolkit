@@ -80,9 +80,9 @@ If a session ends before `run.sh`/`libJit.so`/`out.txt` are removed (killed host
 
 On Windows use `.venv\Scripts\python.exe` instead of `.venv/bin/python`.
 
-`reset` verifies the firmware twice, mounts the workspace, compares an existing `libJit.so` with the built-in loader and stops on a mismatch, writes a cleanup script to `run.sh` with readback, rewrites the built-in `libJit.so` to trigger the loader (no readback), then polls until all three paths are absent. A timeout lists the remaining paths and exits non-zero. It does not retry; a failed attempt leaves the files as they were.
+`reset` verifies the firmware twice, mounts the workspace, compares an existing `libJit.so` with the built-in loader and stops on a mismatch, writes a cleanup script to `run.sh` with readback, rewrites the built-in `libJit.so` to trigger the loader (no readback), then polls until all three paths are absent. The cleanup script keeps its RAM child process alive after `rm -f` so the subsequent `GET_FILE` readback does not time out; after `reset-ok`, switch off, unplug USB and remove the battery briefly to end that idle RAM process before starting a new session. A timeout lists the remaining paths and exits non-zero. It does not retry; a failed attempt leaves the files as they were.
 
-> **Not yet validated**: whether rewriting an existing `libJit.so` triggers execution again has no hardware evidence on 2.03. Treat the first run as a reversible attempt; if it reports `reset-unconfirmed`, preserve the state and do not repeat it.
+> **Validation scope**: overwrite-trigger cleanup has been validated on ZV-E10 firmware 2.02 (which shares the same Jiritsu file channel); 2.03 hardware validation is still pending. If `reset` reports `reset-unconfirmed`, preserve the state and run `inspect` after reconnecting USB instead of repeating `reset`.
 
 ## Close and remove power
 
