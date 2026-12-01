@@ -50,7 +50,14 @@ Run from `linux/`:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
 ```
 
-The script creates the project Python environment and installs the paired dependencies. Add `-Proxy <url>` if required. Install libusb-win32 for the camera's storage identity `054C:0D95` and service identity `054C:0336`; the latter appears after switching modes. The camera will no longer mount as a regular disk until its original driver is restored. Use the Python server directly on Windows, as shown below.
+The script creates the project Python environment and installs the paired dependencies. Add `-Proxy <url>` if required. Use the Python server directly on Windows, as shown below.
+
+**Installing and restoring the USB driver (Zadig)**: use [Zadig](https://zadig.akeo.ie/) (enable `Options → List All Devices`) to install the **`libusb-win32`** driver for both camera USB identities:
+
+1. **Storage identity `054C:0D95`**: appears when the camera is connected in USB mass-storage mode; select it and click `Replace Driver` to install `libusb-win32`.
+2. **Service identity `054C:0336`**: appears after the toolkit first switches the camera into service mode; select `054C:0336` in Zadig and install `libusb-win32` as well (if the first switch times out while installing, replug the camera and run again).
+
+While `libusb-win32` is installed, the camera will not mount as a regular disk. To restore the stock driver afterwards: with the camera connected, open Windows **Device Manager** → `libusb-win32 devices` → right-click the camera → **Uninstall device** (check **Attempt to remove the driver for this device**), then replug the camera so Windows restores its default mass-storage driver.
 
 If PyUSB cannot find `libusb0.dll`, set `LIBUSB0_PATH` in the server's PowerShell terminal to the full path of the DLL from the locally installed driver. `LIBUSB_PATH` selects a libusb 1.0 DLL. These settings only load a host library; they do not install a camera driver. The libusb-package wheel's libusb 1.0 is **not** loaded by default: PyUSB takes the first backend that loads, and a camera on the libusb-win32 driver would then no longer be visible. Set `ZVE10_LIBUSB1=1` only after both camera interfaces have been moved to WinUSB or libusbK.
 

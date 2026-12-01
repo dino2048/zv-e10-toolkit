@@ -48,7 +48,14 @@ docs/                     操作说明
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
 ```
 
-脚本创建本项目的 Python 环境并安装配套依赖。需要代理时添加 `-Proxy <地址>`。为相机的存储接口 `054C:0D95` 和服务接口 `054C:0336` 安装 libusb-win32 驱动；服务接口在首次切换模式后出现。安装驱动后相机不再作为普通磁盘挂载，用完可恢复原驱动。Windows 使用 Python 服务端入口，操作步骤见下方。
+脚本创建本项目的 Python 环境并安装配套依赖。需要代理时添加 `-Proxy <地址>`。Windows 使用 Python 服务端入口，操作步骤见下方。
+
+**安装与恢复 USB 驱动（Zadig）**：使用 [Zadig](https://zadig.akeo.ie/)（在菜单勾选 `Options → List All Devices`），依次为相机的两个 USB 身份安装 **`libusb-win32`** 驱动：
+
+1. **存储接口 `054C:0D95`**：相机处于「大容量存储」模式连接电脑时出现，选中后点击 `Replace Driver` 安装 `libusb-win32`。
+2. **服务接口 `054C:0336`**：首次运行服务端或只读工具将相机切换到服务模式后出现；此时在 Zadig 中选中 `054C:0336` 同样安装 `libusb-win32`（若首次切换时超时，装好后重新插拔相机再运行即可）。
+
+安装 `libusb-win32` 后相机不再作为普通 U 盘挂载。用完后如需恢复原驱动：连接相机，在 Windows **设备管理器** → `libusb-win32 devices` 中右键相机 → **卸载设备**（勾选**尝试删除此设备的驱动程序**），再重新插拔相机即可由系统自动恢复默认存储驱动。
 
 若 PyUSB 找不到 `libusb0.dll`，可在启动服务端的 PowerShell 中将 `LIBUSB0_PATH` 设为本机已安装驱动的 DLL 完整路径；不要把其他机器的 DLL 复制进仓库。`LIBUSB_PATH` 则用于 libusb 1.0 DLL。两者只影响电脑端库加载，不会安装相机驱动。libusb-package 自带的 libusb 1.0 默认**不**加载：PyUSB 使用第一个能加载的后端，相机若仍在 libusb-win32 驱动上就会看不到。只有把相机两个 USB 接口都改为 WinUSB 或 libusbK 后，才设置 `ZVE10_LIBUSB1=1`。
 
