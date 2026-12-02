@@ -82,7 +82,7 @@ On Windows use `.venv\Scripts\python.exe` instead of `.venv/bin/python`.
 
 `reset` verifies the firmware twice, mounts the workspace, compares an existing `libJit.so` with the built-in loader and stops on a mismatch, writes a cleanup script to `run.sh` with readback, rewrites the built-in `libJit.so` to trigger the loader (no readback), then polls until all three paths are absent. The cleanup script keeps its RAM child process alive after `rm -f` so the subsequent `GET_FILE` readback does not time out; after `reset-ok`, switch off, unplug USB and remove the battery briefly to end that idle RAM process before starting a new session. A timeout lists the remaining paths and exits non-zero. It does not retry; a failed attempt leaves the files as they were.
 
-> **Validation scope**: overwrite-trigger cleanup has been validated on ZV-E10 firmware 2.02 (which shares the same Jiritsu file channel); 2.03 hardware validation is still pending. If `reset` reports `reset-unconfirmed`, preserve the state and run `inspect` after reconnecting USB instead of repeating `reset`.
+> **Validation scope**: overwrite-trigger cleanup of the three files has been validated on ZV-E10 firmware 2.02 (author hardware) and 2.03 (community report, confirming removal and subsequent session startup); the updated keep-alive readback (`d046360`) still awaits hardware confirmation for zero-timeout `reset-ok`. If `reset` reports `reset-unconfirmed`, preserve the state and run `inspect` after reconnecting USB instead of repeating `reset`.
 
 ## Close and remove power
 

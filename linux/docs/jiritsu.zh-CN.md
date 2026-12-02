@@ -80,7 +80,7 @@ Windows 将 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
 
 `reset` 的步骤：核对固件两次 → MOUNT → 若 `libJit.so` 已存在则比对其 SHA-256，不匹配立即中止 → 把清理脚本写入 `run.sh` 并回读 → 重写内置 `libJit.so` 触发 loader（跳过回读）→ 轮询三个路径直到都不存在。清理脚本在 `rm -f` 后会保持 RAM 子进程驻留，避免紧接着的 `GET_FILE` 回读触发 USB 超时；确认 `reset-ok` 后请关机、拔 USB 并短暂取下电池以结束该空闲内存进程，再开始新会话。超时会列出仍存在的路径并以非零退出；失败不重试，文件状态与执行前相同。
 
-> **验证范围**：覆盖写 `libJit.so` 触发清理已在共用同一 Jiritsu 通道的 ZV-E10 2.02 实机上验证通过；2.03 尚未由作者实机验证。若 `reset` 返回 `reset-unconfirmed`，保留现场并在重新插拔 USB 后跑只读 `inspect`，不要反复运行 `reset`。
+> **验证范围**：覆盖写 `libJit.so` 触发清理三个文件已在 ZV-E10 2.02（作者实机）与 2.03（社区实机反馈，确认清空并成功建立后续会话）上验证通过；新版保活回读（`d046360`）的零超时 `reset-ok` 路径仍待实机确认。若 `reset` 返回 `reset-unconfirmed`，保留现场并在重新插拔 USB 后跑只读 `inspect`，不要反复运行 `reset`。
 
 ## 结束和断电
 
