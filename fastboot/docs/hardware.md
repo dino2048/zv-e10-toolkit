@@ -1,6 +1,6 @@
 # Hardware and wiring
 
-[**English**](hardware.md) | [简体中文](hardware.zh-CN.md)
+[**English**](hardware.md) | [简体中文](hardware.zh-CN.md) · [Beginner assembly & recovery prompts](beginner-assembly.md)
 
 ## Wiring photo
 
