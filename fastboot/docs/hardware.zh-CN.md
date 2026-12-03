@@ -1,4 +1,4 @@
-[English](hardware.md) | **简体中文**
+[English](hardware.md) | **简体中文** · [零基础组装与救砖提示词](beginner-assembly.zh-CN.md)
 
 # 硬件与接线
 
