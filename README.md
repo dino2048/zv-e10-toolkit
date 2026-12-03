@@ -57,6 +57,7 @@ See [development and validation](CONTRIBUTING.md) for building and testing.
 
 - The USB service route supports macOS and ZV-E10 system 2.03 on Windows. See the [service guide](linux/README.md) for setup and backup, and [compatibility and validation](linux/docs/validation.md) for platform and firmware coverage.
 - Fastboot provides partition reads, raw/sparse writes, readback and recovery, and keeps the connection available until reboot or power-off.
+- **Other CXD90045 cameras (community reports)**: Official maintenance covers Sony ZV-E10 only, but a community report ([#6](https://github.com/dino2048/zv-e10-toolkit/issues/6)) confirmed full recovery of an **ILCE-6100** (same CXD90045 SoC, Multi-port wiring) using the prebuilt `stage1.bin` and `stage2-flash.bin` without modification. Cross-camera use is experimental and requires adapting physical wiring and verifying the target body's own partition table and backup.
 - The recovery script supports 16 user partitions; it does not handle boot0/boot1, the partition table or hardware faults.
 - The Linux route reads a 24 KiB BootROM range. See [memory read documentation](fastboot/docs/exploration.md) for the permitted bare-metal `peek` ranges.
 - No Sony firmware, BootROM dumps, service key tables or device backups are included. Research history and raw evidence live outside this publication repository.

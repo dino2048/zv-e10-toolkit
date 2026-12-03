@@ -56,6 +56,7 @@ fastboot/                    Fastboot 工具（BootROM 注入启动）
 
 - USB 服务路线支持 macOS，以及 Windows 上的 ZV-E10 2.03。Windows 安装与备份见 [Linux 使用说明](linux/README.zh-CN.md)；平台与固件范围见[兼容性与验证](linux/docs/validation.zh-CN.md)。
 - fastboot 提供分区读取、raw/sparse 写入、写后校验及恢复，可保持连接直到主动重启或断电。
+- **其他 CXD90045 机型（社区实测）**：官方仅针对 Sony ZV-E10 维护和测试，但社区已在同款 **CXD90045** SoC 的 **ILCE-6100**（Multi 接口）上通过预编译的 `stage1.bin` 与 `stage2-flash.bin` 零修改完成整机救砖恢复（[#6](https://github.com/dino2048/zv-e10-toolkit/issues/6)）。跨机型属于社区实验性用法，需自行适配物理接口接线，并在写入前核对本机分区表与本机备份。
 - 恢复脚本支持 16 个用户分区，不处理 boot0/boot1、分区表或硬件故障。
 - Linux 路线读取的 BootROM 范围为 24 KiB；裸机 `peek` 允许的地址范围见[内存读取说明](fastboot/docs/exploration.zh-CN.md)。
 - 本仓库不包含 Sony 固件、BootROM 镜像、服务密钥表或设备备份。研究历史与原始证据保留在发布仓库之外。

@@ -82,6 +82,7 @@ fastboot fetch nflasha10 backup.bin
 ## 范围与限制
 
 - 长会话不再触发约 4 分钟的自动复位；fastboot 会一直保持，直到主动重启或断电，大分区读取/恢复可一次完成。
+- **其他 CXD90045 机型（社区实测）**：官方仅在 Sony ZV-E10 上维护与验证；社区实测报告（[#6](https://github.com/dino2048/zv-e10-toolkit/issues/6)）确认预编译的 `stage1.bin` 与 `stage2-flash.bin` 可在同款 **CXD90045** SoC 的 **ILCE-6100**（Multi 接口）上零修改运行，完成 8-bit/HS eMMC 初始化与 `fastboot` 分区恢复。跨机型属于实验性用法：需自行适配机身接口接线（如 Multi 口与 USB-C 口不同），且刷写前务必核对本机分区表并使用本机备份。
 - stage1 串口注入上限 8168 B；stage2 暂存区 1 MiB，sparse 头部开销也计入传输大小。
 - 提供 `fetch`、raw/sparse `flash`、`reboot`，不提供 `erase`；stage2 没有分区写保护。
 - 恢复脚本支持 16 个用户分区，不处理 boot0/boot1 和分区表，不能覆盖所有变砖原因。
