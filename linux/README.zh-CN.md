@@ -33,6 +33,17 @@ docs/                     操作说明
 
 ## 安装
 
+### macOS
+
+许多 Mac 默认未安装开发者工具（系统里没有 `git` 或编译环境），运行安装脚本或让 AI 助手操作前，建议先确认已安装：
+
+```sh
+xcode-select --install
+brew install libusb
+```
+
+装好后再在 `linux/` 目录执行：
+
 ```sh
 ./scripts/setup.sh
 ```

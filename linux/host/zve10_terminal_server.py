@@ -236,7 +236,7 @@ def serve(session: Path, write_mode: bool, allow_module_ops: bool,
         # Verified single-file transfer: SET_FILE2 on Jiritsu, FileControl
         # WRITE on the 2.02 terminal backend. See zve10_upload.py for scope.
         state["upload"] = {"action": "upload-file", "max_bytes": 65536,
-                           "dest_scope": "/setting/zvc/",
+                           "dest_scope": "/setting/zv*/",
                            "backend": backend_name}
     publish(session / "state.json", state)
 

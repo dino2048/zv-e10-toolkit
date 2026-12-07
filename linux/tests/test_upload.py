@@ -52,13 +52,15 @@ class ValidationTests(unittest.TestCase):
             return upload._validate(request, session)
 
     def test_rejects_foreign_paths(self):
-        for dest in ('/etc/ld.so.preload', '/setting/zvc/../x', '/setting/zvc/',
-                     '/setting/zvc/a/b/c', '/setting/zvc//x', 'setting/zvc/x'):
+        for dest in ('/etc/ld.so.preload', '/setting/other/x', '/setting/zvc/../x',
+                     '/setting/zvc/', '/setting/zvm/', '/setting/zvc/a/b/c',
+                     '/setting/zvc//x', 'setting/zvc/x'):
             with self.subTest(dest=dest), self.assertRaises(ValueError):
                 self.check(dest=dest)
 
     def test_accepts_scope_paths(self):
-        for dest in ('/setting/zvc/zvc_fl4.ko', '/setting/zvc/stage-ab12/0'):
+        for dest in ('/setting/zvc/zvc_fl4.ko', '/setting/zvc/stage-ab12/0',
+                     '/setting/zvm/libzvm_preload.so', '/setting/zvm/stage-1234/0'):
             with self.subTest(dest=dest):
                 self.assertEqual(self.check(dest=dest)[0], dest)
 

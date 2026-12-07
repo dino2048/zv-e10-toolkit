@@ -64,7 +64,13 @@ See [development and validation](CONTRIBUTING.md) for building and testing.
 
 ## Development and automation
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for builds and tests. For AI-assisted camera operations, have the Agent read [AGENTS.md](AGENTS.md) and the [session workflow](linux/docs/agent-workflow.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for builds and tests. For AI-assisted camera operations, have the Agent read [AGENTS.md](AGENTS.md) and the [session workflow](linux/docs/agent-workflow.md). Recommended sequence:
+
+1. **Check host prerequisites**: on macOS, ensure Xcode Command Line Tools (`xcode-select --install`, providing `git`) and `libusb` are installed; on Windows, verify the `libusb-win32` driver and `.venv`.
+2. **Read-only preflight**: start a read-only persistent session, wait for `state=ready`, and confirm camera model and firmware (2.02 / 2.03).
+3. **Keep an original backup**: complete a two-pass raw eMMC backup and offline hash verification before any first-time modification.
+4. **Authorized write and readback**: open a write-authorized session only with explicit owner approval, verify every write by readback, and stop on any mismatch.
+5. **Clean shutdown**: send `close` and wait for the server to exit before unplugging USB and cold-booting. For future upgrades of companion plugins, returning to the original AI conversation window keeps your local paths and backup context intact.
 
 ## Sources and acknowledgements
 

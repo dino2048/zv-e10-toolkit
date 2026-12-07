@@ -63,7 +63,13 @@ fastboot/                    Fastboot 工具（BootROM 注入启动）
 
 ## 开发与自动化
 
-构建与测试见[开发说明](CONTRIBUTING.md)。使用 AI Agent 操作相机时，先让它读取 [AGENTS.md](AGENTS.md) 和[会话操作规范](linux/docs/agent-workflow.zh-CN.md)。
+构建与测试见[开发说明](CONTRIBUTING.md)。使用 AI Agent 操作相机时，先让它读取 [AGENTS.md](AGENTS.md) 和[会话操作规范](linux/docs/agent-workflow.zh-CN.md)。推荐按固定顺序推进：
+
+1. **检查本机环境**：macOS 先确认已装 Xcode Command Line Tools（`xcode-select --install`，提供 `git`）和 `libusb`；Windows 确认已装 `libusb-win32` 驱动与 `.venv`。
+2. **只读建连核对**：启动只读持久会话，确认 `state=ready`、机型与固件版本（2.02 / 2.03）。
+3. **保留原始备份**：首次改动前先做双遍 eMMC 备份并完成离线哈希校验。
+4. **授权写入与读回**：仅在机主明确授权后开启可写会话，写后逐项读回校验，失败即停写。
+5. **安全收尾**：发送 `close` 确认会话退出，再拔 USB、抠电池冷启动验收。后续升级配套插件时，建议直接回到当初安装的同一 AI 对话窗口继续操作。
 
 ## 来源与致谢
 

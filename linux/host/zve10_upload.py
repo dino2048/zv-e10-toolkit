@@ -10,7 +10,8 @@ so a tens-of-kilobytes file costs one USB transfer instead of hundreds of
 Scope is deliberately narrow:
 
 * destination must be a simple file (optionally in one subdirectory) under
-  ``/setting/zvc/`` — the project-data directory used by on-camera plugins;
+  ``/setting/zv*/`` (e.g. ``/setting/zvc/``, ``/setting/zvm/``) — the
+  project-data directories used by on-camera plugins;
 * payload is 1..65536 bytes, checked against the host-provided SHA-256;
 * the staged copy is read back from the camera and compared byte for byte;
 * write mode must be enabled on the session.
@@ -26,7 +27,7 @@ import zve10_common as common
 
 MAX_BYTES = 65536
 DEST_RE = re.compile(
-    r"/setting/zvc/(?:[A-Za-z0-9][A-Za-z0-9._-]{0,63}/)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}"
+    r"/setting/zv[a-z0-9_-]{1,14}/(?:[A-Za-z0-9][A-Za-z0-9._-]{0,63}/)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}"
 )
 TOKEN_RE = re.compile(r"[0-9a-f]{32}\.bin")
 SHA_RE = re.compile(r"[0-9a-f]{64}")
@@ -36,7 +37,7 @@ MODES = ("600", "644", "755")
 def _validate(request, session: Path):
     dest = request.get("dest")
     if not isinstance(dest, str) or len(dest) > 160 or not DEST_RE.fullmatch(dest):
-        raise ValueError("dest must be a simple file under /setting/zvc/")
+        raise ValueError("dest must be a simple file under /setting/zv*/")
     if any(part in (".", "..") for part in dest.split("/")):
         raise ValueError("dest must not contain dot segments")
     mode = request.get("mode", "644")

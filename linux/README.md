@@ -33,6 +33,17 @@ docs/                     Operation guides
 
 ## Install
 
+### macOS
+
+Many Macs do not ship with developer tools (no `git` or build tools), which can stall setup scripts or AI assistants on a system prompt. Install the Command Line Tools and `libusb` first:
+
+```sh
+xcode-select --install
+brew install libusb
+```
+
+Then run from `linux/`:
+
 ```sh
 ./scripts/setup.sh
 ```
