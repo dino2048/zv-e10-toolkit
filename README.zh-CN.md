@@ -24,7 +24,7 @@
 ## 使用条件与操作
 
 - 相机可启动并接受 USB 服务连接时，使用 [Linux 工具](linux/README.zh-CN.md)访问终端、读取文件或制作备份。
-- 制作可供后续比对或分区恢复的备份时，读取两遍 eMMC 镜像并执行[离线校验](linux/docs/verification.zh-CN.md)。
+- 制作可供后续分区恢复的备份时，首次修改前读取一次完整 eMMC 镜像（用户区与 B0/B1）并执行[离线校验](linux/docs/verification.zh-CN.md)即可（同一台相机只需备份一次，后续升级无需重复备份；如需极致交叉核对也可指定两遍读取）。
 - Linux 无法启动但 BootROM 注入和 fastboot 通信正常时，可按[分区恢复说明](fastboot/docs/recovery.zh-CN.md)从已有备份恢复受支持的用户分区。
 
 ## 内容布局
