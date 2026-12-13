@@ -45,7 +45,7 @@ All parts are inexpensive off-the-shelf components. Buy boards with **pre-solder
 
 ### 3.1 How a Breadboard Works
 
-![Half-size breadboard internal connections](../../img/breadboard.jpg)
+![Half-size breadboard internal connections](images/breadboard.jpg)
 
 Metal clips inside the breadboard connect certain holes together automatically:
 
@@ -64,7 +64,7 @@ Metal clips inside the breadboard connect certain holes together automatically:
 
 ### 3.2 Male vs. Female Dupont Jumper Wires
 
-![Male-to-Female Dupont jumper wires](../../img/jump_key.jpg)
+![Male-to-Female Dupont jumper wires](images/jump_key.jpg)
 
 - **Male end (bottom-left in photo)**: exposed metal pin → plugs into a **breadboard hole**.
 - **Female end (top-right in photo)**: black plastic socket → slides onto a **metal header pin on the 24-pin USB-C breakout**.
@@ -72,7 +72,7 @@ Metal clips inside the breadboard connect certain holes together automatically:
 
 ### 3.3 Reading the Raspberry Pi Pico Pinout
 
-![Raspberry Pi Pico pinout diagram](../../img/pico-r3-pinout.svg)
+![Raspberry Pi Pico pinout diagram](images/pico-r3-pinout.svg)
 
 Do not confuse **physical pin numbers (Pin 1–40)** with **GPIO names (GP0–GP28)**. This project only uses **4 pins, all on the same side of the Pico**.
 
@@ -89,7 +89,7 @@ Hold the Pico **face-up** (chip and white `BOOTSEL` button facing you) with the 
 
 ### 3.4 Reading the 24-Pin USB-C Male Breakout Board
 
-![24-pin USB-C male breakout board (right-angle and straight double-row headers)](../../img/24-pin-usbc.webp)
+![24-pin USB-C male breakout board (right-angle and straight double-row headers)](images/24-pin-usbc.webp)
 
 The photo above shows the two common header styles of this USB 3.1 24-pin breakout board (**right-angle double-row** and **straight double-row**—both work identically; make sure you buy the **male plug** version labeled `TYPE-C 公头` with the protruding metal USB-C plug):
 
@@ -290,5 +290,5 @@ Please read AGENTS.md, linux/README.md, and linux/docs/agent-workflow.md (plus l
 I made a bad change on my ZV-E10, but it still boots and connects over the USB service interface. Please open one persistent session and inspect read-only first without blindly retrying mutations:
 1. Verify host setup, exact camera firmware version, and the read-only preflight commands (busybox --list, /proc/mounts, /proc/meminfo, /proc/self/status);
 2. Inspect the files or settings I changed ([describe what you changed or file paths]);
-3. Propose the fix and wait for my confirmation before writing, then verify and finish with the documented cleanup order (verify -> remove temp/helper files -> unmount any dedicated tmpfs -> verify /usr read-only -> normal close -> instruct me to power off, unplug USB, and remove the battery for ~30 seconds).
+3. Propose the fix and wait for my confirmation before writing, then verify and finish with the documented cleanup order (verify -> remove temp/helper files -> unmount any dedicated tmpfs -> verify /usr read-only -> normal close -> instruct me to power off, unplug USB, and remove the battery for ~5 seconds).
 ```

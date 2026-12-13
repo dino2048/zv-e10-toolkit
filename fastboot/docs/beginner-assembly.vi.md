@@ -34,7 +34,7 @@ Tất cả 7 món linh kiện (cộng thêm 1 sợi cáp dữ liệu USB-C sẵn
 
 > **Mẹo tìm mua nhanh tại Việt Nam (Shopee / Lazada)**
 > - **Các món 1, 3, 4, 5, 6, 7**: Tìm mua rất dễ trên **Shopee** (nên gom cùng 1–2 shop linh kiện điện tử/Arduino để tiết kiệm phí vận chuyển). Nhớ chuẩn bị **cáp USB-C truyền được dữ liệu** (không dùng cáp chỉ sạc 2 dây).
-> - **Riêng món số 2 (Mạch chia USB Type-C ĐỰC 24P — `JCD`)**: Loại đầu đực đã hàn sẵn 2 hàng chân thỉnh thoảng khó tìm theo chữ trên Shopee. Nếu gõ từ khóa không ra bản hàn sẵn chân, bạn hãy lưu ảnh **`img/jcd-typec-male.jpg`** bên dưới rồi dùng tính năng **Tìm kiếm bằng hình ảnh** trên **Lazada / Shopee** là sẽ ra đúng mẫu bo `Type-C Male Double row straight needle`.
+> - **Riêng món số 2 (Mạch chia USB Type-C ĐỰC 24P — `JCD`)**: Loại đầu đực đã hàn sẵn 2 hàng chân thỉnh thoảng khó tìm theo chữ trên Shopee. Nếu gõ từ khóa không ra bản hàn sẵn chân, bạn hãy lưu ảnh **`fastboot/docs/images/jcd-typec-male.jpg`** bên dưới rồi dùng tính năng **Tìm kiếm bằng hình ảnh** trên **Lazada / Shopee** là sẽ ra đúng mẫu bo `Type-C Male Double row straight needle`.
 
 | STT | Tên linh kiện (giá tham khảo) | SL | Từ khóa tìm mua (Shopee / Lazada) | Phân loại BẮT BUỘC chọn | Tránh mua nhầm |
 |---:|---|---:|---|---|---|
@@ -49,9 +49,9 @@ Tất cả 7 món linh kiện (cộng thêm 1 sợi cáp dữ liệu USB-C sẵn
 
 ### Ảnh mẫu từng linh kiện thực tế
 
-![Mẫu bo JCD Type-C Male 24P hàn sẵn 2 hàng chân (dùng để nhận diện hoặc tìm bằng ảnh)](../../img/jcd-typec-male.jpg)
+![Mẫu bo JCD Type-C Male 24P hàn sẵn 2 hàng chân (dùng để nhận diện hoặc tìm bằng ảnh)](images/jcd-typec-male.jpg)
 
-![Hai kiểu bo chia USB-C đực 24 pin (chân gập 90 độ và chân thẳng hai hàng)](../../img/24-pin-usbc.webp)
+![Hai kiểu bo chia USB-C đực 24 pin (chân gập 90 độ và chân thẳng hai hàng)](images/24-pin-usbc.webp)
 
 ### Cách nhận biết & phân biệt đúng hai điện trở `5.1kΩ` và `470Ω`
 
@@ -69,7 +69,7 @@ Tất cả 7 món linh kiện (cộng thêm 1 sợi cáp dữ liệu USB-C sẵn
 
 ### 3.1 Cách hoạt động của Breadboard 400 lỗ
 
-![Cấu tạo nối ngầm bên trong breadboard 400 lỗ](../../img/breadboard.jpg)
+![Cấu tạo nối ngầm bên trong breadboard 400 lỗ](images/breadboard.jpg)
 
 Các thanh kẹp kim loại bên trong breadboard tự động nối thông một số nhóm lỗ với nhau:
 
@@ -88,7 +88,7 @@ Các thanh kẹp kim loại bên trong breadboard tự động nối thông mộ
 
 ### 3.2 Dây Dupont đầu Đực và đầu Cái
 
-![Dây nối Dupont đầu Đực-Cái](../../img/jump_key.jpg)
+![Dây nối Dupont đầu Đực-Cái](images/jump_key.jpg)
 
 - **Đầu Đực (góc dưới bên trái trong ảnh)**: có kim kim loại nhô ra → cắm vào **lỗ trên breadboard**.
 - **Đầu Cái (góc trên bên phải trong ảnh)**: đầu nhựa vuông màu đen → chụp lên **chân kim loại trên bo USB-C 24 pin**.
@@ -96,7 +96,7 @@ Các thanh kẹp kim loại bên trong breadboard tự động nối thông mộ
 
 ### 3.3 Cách đọc sơ đồ 40 chân Raspberry Pi Pico
 
-![Sơ đồ chân Raspberry Pi Pico](../../img/pico-r3-pinout.svg)
+![Sơ đồ chân Raspberry Pi Pico](images/pico-r3-pinout.svg)
 
 Đừng nhầm giữa **số thứ tự chân vật lý (Pin 1–40)** và **tên chân GPIO (GP0–GP28)**. Dự án này chỉ dùng **4 chân, tất cả đều nằm cùng một hàng cạnh của Pico**.
 
@@ -113,7 +113,7 @@ Khi giữ Pico **ngửa mặt lên trên** (mặt có con chip và nút trắng 
 
 ### 3.4 Cách đọc bo chia chân USB-C đực 24 pin (`JCD`)
 
-Dù dùng bản **chân thẳng 2 hàng** (`img/jcd-typec-male.jpg`) hay **chân gập 90°** (`img/24-pin-usbc.webp`):
+Dù dùng bản **chân thẳng 2 hàng** (`fastboot/docs/images/jcd-typec-male.jpg`) hay **chân gập 90°** (`fastboot/docs/images/24-pin-usbc.webp`):
 
 1. **Tuyệt đối không cắm thẳng hàng chân đôi này xuống breadboard**: Bo dùng 2 hàng chân (mặt A một hàng, mặt B một hàng). Nếu ấn thẳng xuống các hàng lỗ của breadboard, bạn sẽ **làm chập toàn bộ từng cặp chân mặt A với mặt B**! Hãy để rời bo bên ngoài và nối bằng **đầu Cái** của dây Dupont.
 2. **Đọc đúng nhãn chữ in trên mặt ngửa `TYPE-C 公头` (từ trái sang phải: chân 1 → 13)**:
@@ -316,5 +316,5 @@ Hãy đọc AGENTS.md, linux/README.vi.md và linux/docs/agent-workflow.md (kèm
 Mình lỡ chỉnh sửa sai trên chiếc ZV-E10, nhưng máy vẫn khởi động lên được và kết nối qua giao diện dịch vụ USB. Hãy mở một phiên làm việc bền vững và kiểm tra chỉ đọc trước, không tự ý thử sửa mù quáng:
 1. Kiểm tra cài đặt trên máy tính, phiên bản firmware chính xác của máy ảnh và các lệnh kiểm tra chỉ đọc ban đầu (busybox --list, /proc/mounts, /proc/meminfo, /proc/self/status);
 2. Kiểm tra các tệp hoặc thiết lập mình vừa sửa ([mô tả bạn đã sửa gì hoặc đường dẫn tệp]);
-3. Đề xuất phương án sửa và đợi mình xác nhận trước khi ghi, sau đó kiểm tra lại và kết thúc theo đúng trình tự dọn dẹp đã ghi trong tài liệu (xác minh -> xóa tệp tạm/trợ giúp -> gỡ mount tmpfs riêng nếu có -> kiểm tra /usr ở trạng thái chỉ đọc -> đóng phiên bình thường -> hướng dẫn mình tắt máy, rút cáp USB và tháo pin khoảng 30 giây).
+3. Đề xuất phương án sửa và đợi mình xác nhận trước khi ghi, sau đó kiểm tra lại và kết thúc theo đúng trình tự dọn dẹp đã ghi trong tài liệu (xác minh -> xóa tệp tạm/trợ giúp -> gỡ mount tmpfs riêng nếu có -> kiểm tra /usr ở trạng thái chỉ đọc -> đóng phiên bình thường -> hướng dẫn mình tắt máy, rút cáp USB và tháo pin khoảng 5 giây).
 ```

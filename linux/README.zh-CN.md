@@ -92,7 +92,7 @@ $requestFile = 'session/request.json'
 & $python -B .\host\zve10_terminal_client.py --session-dir session\backup-01 --timeout 7200 --request-file $requestFile
 ```
 
-至少预留 5 GiB 空间，按[校验说明](docs/verification.zh-CN.md)校验返回目录中的文件与两遍结果。结束时发送 `close`，等 `state=closed`、`service_returned=true`、`loader_files_removed=true`，再关机、拔 USB、取电池约 30 秒：
+至少预留 5 GiB 空间，按[校验说明](docs/verification.zh-CN.md)校验返回目录中的文件与两遍结果。结束时发送 `close`，等 `state=closed`、`service_returned=true`、`loader_files_removed=true`，再关机、拔 USB、取电池约 5 秒：
 
 ```powershell
 $requestFile = 'session/request.json'

@@ -92,7 +92,7 @@ $requestFile = 'session/request.json'
 & $python -B .\host\zve10_terminal_client.py --session-dir session\backup-01 --timeout 7200 --request-file $requestFile
 ```
 
-Chừa tối thiểu 5 GiB dung lượng trống và [xác minh các tệp đã lưu cùng cả hai lượt đọc](docs/verification.md) trong thư mục sao lưu được trả về. Kết thúc bằng `close`, đợi `state=closed`, `service_returned=true` và `loader_files_removed=true`, sau đó tắt máy, rút cáp USB và tháo pin khoảng 30 giây:
+Chừa tối thiểu 5 GiB dung lượng trống và [xác minh các tệp đã lưu cùng cả hai lượt đọc](docs/verification.md) trong thư mục sao lưu được trả về. Kết thúc bằng `close`, đợi `state=closed`, `service_returned=true` và `loader_files_removed=true`, sau đó tắt máy, rút cáp USB và tháo pin khoảng 5 giây:
 
 ```powershell
 $requestFile = 'session/request.json'

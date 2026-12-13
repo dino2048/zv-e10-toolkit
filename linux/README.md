@@ -94,7 +94,7 @@ $requestFile = 'session/request.json'
 & $python -B .\host\zve10_terminal_client.py --session-dir session\backup-01 --timeout 7200 --request-file $requestFile
 ```
 
-Allow at least 5 GiB free space and [verify the saved files and both passes](docs/verification.md) in the returned backup directory. Finish with `close`, wait for `state=closed`, `service_returned=true` and `loader_files_removed=true`, then switch off, unplug USB and remove the battery for about 30 seconds:
+Allow at least 5 GiB free space and [verify the saved files and both passes](docs/verification.md) in the returned backup directory. Finish with `close`, wait for `state=closed`, `service_returned=true` and `loader_files_removed=true`, then switch off, unplug USB and remove the battery for about 5 seconds:
 
 ```powershell
 $requestFile = 'session/request.json'

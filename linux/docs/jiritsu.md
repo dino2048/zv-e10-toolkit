@@ -74,7 +74,7 @@ If a session ends before `run.sh`/`libJit.so`/`out.txt` are removed (killed host
 # Read-only: mount, read each path, print existence, size and SHA-256
 .venv/bin/python -B host/zve10_loader_workspace.py inspect --firmware 2.03
 
-# Explicit reset: remove the battery for about 30 seconds first, then confirm
+# Explicit reset: remove the battery for about 5 seconds first, then confirm
 .venv/bin/python -B host/zve10_loader_workspace.py reset --firmware 2.03 --confirm-cold-boot
 ```
 
@@ -86,6 +86,6 @@ On Windows use `.venv\Scripts\python.exe` instead of `.venv/bin/python`.
 
 ## Close and remove power
 
-Use the client `exit` or a structured `close`. The backend removes and verifies removal of `run.sh`, `libJit.so` and `out.txt` **before** ending the service. Wait for `state: closed`, `service_returned: true`, `loader_files_removed: true`. Then switch off, unplug USB and remove the battery for about 30 seconds. The remaining RAM process ends with power removal.
+Use the client `exit` or a structured `close`. The backend removes and verifies removal of `run.sh`, `libJit.so` and `out.txt` **before** ending the service. Wait for `state: closed`, `service_returned: true`, `loader_files_removed: true`. Then switch off, unplug USB and remove the battery for about 5 seconds. The remaining RAM process ends with power removal.
 
 Stopping the child shell before its service connection repeatedly caused GET_FILE timeouts on the tested camera. The cleanup-first/service-close/power-removal handoff succeeded. Its internal cause is not established; this release does not claim arbitrary child-process termination is reliable. A timeout may leave temporary files: preserve state and inspect, never blindly re-upload over existing loader files.

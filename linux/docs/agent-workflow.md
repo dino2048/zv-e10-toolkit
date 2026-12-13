@@ -50,6 +50,6 @@ Complete operations and verification; remove owned temporary data/helpers; unmou
 
 Jiritsu cleanup removes/verifies run.sh, libJit.so and out.txt while the child shell remains alive. Stopping that shell first and then doing GET_FILE cleanup repeatedly timed out. The internal cause remains unresolved.
 
-A close response means accepted, not cleanup finished. Wait for state=closed, service_returned=true, loader_files_removed=true and any dedicated mount cleanup. Legacy terminal uses terminal_closed=true. Ask the owner to switch off, wait for the access lamp, unplug USB and remove the battery for about 30 seconds.
+A close response means accepted, not cleanup finished. Wait for state=closed, service_returned=true, loader_files_removed=true and any dedicated mount cleanup. Legacy terminal uses terminal_closed=true. Ask the owner to switch off, wait for the access lamp, unplug USB and remove the battery for about 5 seconds.
 
 On failure, preserve this session's state; prior cleanup flags are not current evidence. Never overwrite existing loader files blindly. Distinguish complete single-pass reads, independent double passes, atomic snapshots and restoration. Complete 2.03 single pass is validated; double pass and restoration are not.

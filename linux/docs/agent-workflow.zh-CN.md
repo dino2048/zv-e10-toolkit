@@ -50,6 +50,6 @@ busybox cat /proc/self/status
 
 关闭前 shell 和 USB 都要保持可用；如修改过 `/usr`，先确认已恢复只读。Jiritsu 的关闭实现先删除并确认 `run.sh`、`libJit.so`、`out.txt` 不存在，保留 RAM 子 shell 到断电。不要先杀 shell，再用 GET_FILE 确认清理；这条顺序在实测中反复超时，内部原因仍未知。
 
-客户端的 close 响应只表示接受请求，不表示清理完成。须等 `state=closed`、`service_returned=true`、`loader_files_removed=true`，并确认自建挂载已卸载。旧终端后端检查 `terminal_closed=true`。最后让机主关机、等访问灯熄灭、拔 USB、取电池约 30 秒。
+客户端的 close 响应只表示接受请求，不表示清理完成。须等 `state=closed`、`service_returned=true`、`loader_files_removed=true`，并确认自建挂载已卸载。旧终端后端检查 `terminal_closed=true`。最后让机主关机、等访问灯熄灭、拔 USB、取电池约 5 秒。
 
 若退出失败，清理标志可能不完整；保留本次状态，不沿用上次的成功标志。不要不经检查就覆盖旧加载器文件。完整备份、独立双遍、原子一致性快照和恢复验证应分别报告；本次 2.03 已验证完整单遍，未验证双遍或恢复。

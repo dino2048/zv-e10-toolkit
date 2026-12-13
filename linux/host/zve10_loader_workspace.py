@@ -6,7 +6,7 @@ the three loader files the toolkit creates. ``reset`` overwrites run.sh with a
 cleanup script, re-writes the built-in loader to trigger it, and confirms the
 three paths are gone. Only the three fixed paths are touched.
 
-Use ``reset`` only after removing the battery for at least 30 seconds, so no
+Use ``reset`` only after removing the battery for at least 5 seconds, so no
 RAM shell from an earlier session is still running, and pass
 ``--confirm-cold-boot`` to acknowledge that.
 
@@ -117,7 +117,7 @@ def reset_workspace(camera, timeout=20.0, sleep=0.5):
 def require_confirmation(args):
     if args.mode == 'reset' and not args.confirm_cold_boot:
         raise SystemExit(
-            'Refusing to reset: remove the battery for at least 30 seconds first, '
+            'Refusing to reset: remove the battery for at least 5 seconds first, '
             'then rerun with --confirm-cold-boot'
         )
 
@@ -129,7 +129,7 @@ def main():
     ap.add_argument('--driver', default='libusb')
     ap.add_argument('--timeout', type=float, default=20.0)
     ap.add_argument('--confirm-cold-boot', action='store_true',
-                    help='required for reset: battery removed for at least 30 seconds')
+                    help='required for reset: battery removed for at least 5 seconds')
     args = ap.parse_args()
     require_confirmation(args)
 

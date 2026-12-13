@@ -72,7 +72,7 @@ Windows 默认使用 `host/zve10_senser.py`，按响应头声明的长度读取�
 # 只读：MOUNT 后逐个读取，输出是否存在、字节数和 SHA-256
 .venv/bin/python -B host/zve10_loader_workspace.py inspect --firmware 2.03
 
-# 显式清理：先取电池约 30 秒，再带确认开关运行
+# 显式清理：先取电池约 5 秒，再带确认开关运行
 .venv/bin/python -B host/zve10_loader_workspace.py reset --firmware 2.03 --confirm-cold-boot
 ```
 
@@ -84,6 +84,6 @@ Windows 将 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
 
 ## 结束和断电
 
-客户端输入 `exit` 或提交 `close`。先删除并确认 `run.sh/libJit.so/out.txt` 不存在，再退出服务；等待 `state=closed`、`service_returned=true`、`loader_files_removed=true`。随后关机、拔 USB、取电池约 30 秒，结束剩余的内存进程。
+客户端输入 `exit` 或提交 `close`。先删除并确认 `run.sh/libJit.so/out.txt` 不存在，再退出服务；等待 `state=closed`、`service_returned=true`、`loader_files_removed=true`。随后关机、拔 USB、取电池约 5 秒，结束剩余的内存进程。
 
 实测先结束子 shell 再访问服务会导致 GET_FILE 超时；“先清理文件、关闭服务、再断电”的顺序成功。内部原因未确定，不能宣传任意子进程退出均可靠。发生超时可能留下临时文件，应保留状态并核查，不盲目覆盖旧载荷。
