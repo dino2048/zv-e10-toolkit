@@ -1,6 +1,6 @@
 # Long-session fastboot workflow
 
-**English** | [简体中文](long-session.zh-CN.md)
+**English** | [简体中文](long-session.zh-CN.md) | [Tiếng Việt](long-session.vi.md)
 
 This guide covers long-session fastboot use on the ZV-E10. At stage2 entry the
 toolkit performs one Darwin (power MCU) `0x16` keepalive read. The camera no

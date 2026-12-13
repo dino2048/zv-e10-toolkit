@@ -1,6 +1,6 @@
 # 用户分区恢复
 
-[裸机入口](../README.zh-CN.md) · [硬件接线](hardware.zh-CN.md)
+**简体中文** | [English](recovery.md) | [Tiếng Việt](recovery.vi.md) · [裸机入口](../README.zh-CN.md) · [硬件接线](hardware.zh-CN.md)
 
 当 Linux 无法启动、BootROM 串口注入和 USB 通信仍可用时，可以通过裸机程序从已有备份恢复受支持的用户分区。
 前提是串口注入、stage1 USB 通信及 eMMC 访问仍可工作。这条路线已有分区恢复实机记录；

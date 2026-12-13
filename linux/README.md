@@ -1,6 +1,6 @@
 # Operations inside Linux
 
-[简体中文](README.zh-CN.md) | **English**
+[简体中文](README.zh-CN.md) | **English** | [Tiếng Việt](README.vi.md)
 
 This directory contains host tools for the ZV-E10 USB service interface: terminal access, file reads, eMMC backup, BootROM reads and offline verification. The camera must boot Linux and accept a USB service connection.
 

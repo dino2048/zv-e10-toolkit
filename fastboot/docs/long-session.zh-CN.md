@@ -1,6 +1,6 @@
 # 长会话 fastboot 操作指南
 
-**简体中文** | [English](long-session.md)
+**简体中文** | [English](long-session.md) | [Tiếng Việt](long-session.vi.md)
 
 本文说明 ZV-E10 fastboot 的长会话操作。stage2 入口会自动执行一次
 Darwin（电源 MCU）`0x16` 保活读，相机不会在约 4 分钟时自动复位；

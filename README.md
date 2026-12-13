@@ -1,6 +1,6 @@
 # Sony ZV-E10 service-interface and BootROM tools
 
-**English** | [简体中文](README.zh-CN.md)
+**English** | [简体中文](README.zh-CN.md) | [Tiếng Việt](README.vi.md)
 
 This repository provides two sets of tools for the Sony ZV-E10.
 

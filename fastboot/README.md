@@ -1,6 +1,6 @@
 # ZV-E10 fastboot toolkit (BootROM bootstrap)
 
-**English** | [简体中文](README.zh-CN.md) · [Project home](../README.md)
+**English** | [简体中文](README.zh-CN.md) | [Tiếng Việt](README.vi.md) · [Project home](../README.md)
 
 This directory provides the ZV-E10 **fastboot toolkit**: partition reads, raw/sparse writes, backup and restore, and long sessions. Pico BootROM serial injection only delivers stage1; stage1 brings up USB, the host loads stage2, and standard fastboot becomes available.
 Existing hardware records cover ZV-E10 firmware `30110_05.2025031501` with macOS hosts.
