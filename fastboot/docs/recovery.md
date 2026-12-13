@@ -1,6 +1,6 @@
 # User-partition recovery
 
-[Bare-metal guide](../README.md) · [Wiring](hardware.md)
+**English** | [简体中文](recovery.zh-CN.md) | [Tiếng Việt](recovery.vi.md) · [Bare-metal guide](../README.md) · [Wiring](hardware.md)
 
 Restore user partitions from trusted backups when Linux cannot boot. BootROM
 injection, stage1 USB communication and eMMC access must still work. Partition

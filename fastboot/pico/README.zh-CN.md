@@ -1,6 +1,6 @@
 # Pico 发送端准备
 
-[English](README.md) · [裸机入口](../README.zh-CN.md) · [接线](../docs/hardware.zh-CN.md)
+[English](README.md) | [Tiếng Việt](README.vi.md) · [裸机入口](../README.zh-CN.md) · [接线](../docs/hardware.zh-CN.md)
 
 使用 RP2040 Raspberry Pi Pico。发送固件为 `zve10_uart_od 15`，
 包含 PIO/DMA 串口发送、开漏输出和 GP27 复位。

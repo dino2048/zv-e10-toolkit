@@ -1,6 +1,6 @@
 # Beginner's Guide: Building the ZV-E10 Fastboot Unbrick Hardware & AI Recovery Prompts
 
-**English** | [简体中文](beginner-assembly.zh-CN.md) · [Fastboot guide](../README.md) · [Wiring diagram](hardware.md) · [Partition recovery](recovery.md)
+**English** | [简体中文](beginner-assembly.zh-CN.md) | [Tiếng Việt](beginner-assembly.vi.md) · [Fastboot guide](../README.md) · [Wiring diagram](hardware.md) · [Partition recovery](recovery.md)
 
 This step-by-step guide is written for users with **zero prior electronics, soldering, or microcontroller experience**. It shows how to assemble the **Raspberry Pi Pico + breadboard + jumper wires + resistors + 24-pin USB-C male breakout** injector used to put a Sony ZV-E10 into fastboot mode, followed by **ready-to-use AI Agent prompts** grounded in this repository's safety rules if your camera stops booting.
 

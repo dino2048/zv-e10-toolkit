@@ -1,6 +1,6 @@
 # ZV-E10 Fastboot 工具（BootROM 注入启动）
 
-**简体中文** | [English](README.md) · [项目首页](../README.zh-CN.md)
+**简体中文** | [English](README.md) | [Tiếng Việt](README.vi.md) · [项目首页](../README.zh-CN.md)
 
 本目录提供 ZV-E10 的 **fastboot 工具**：分区读取、raw/sparse 写入、备份与恢复、长会话。Pico 的 BootROM 串口注入只负责把 stage1 送进去；stage1 建立 USB 后，电脑加载 stage2，进入标准 fastboot。
 现有实机记录覆盖 ZV-E10 固件 `30110_05.2025031501`，主机为 macOS。

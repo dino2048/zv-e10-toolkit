@@ -1,6 +1,6 @@
 # Pico sender setup
 
-[简体中文](README.zh-CN.md) · [Bare-metal guide](../README.md) · [Wiring](../docs/hardware.md)
+[简体中文](README.zh-CN.md) | [Tiếng Việt](README.vi.md) · [Bare-metal guide](../README.md) · [Wiring](../docs/hardware.md)
 
 Use an RP2040 Raspberry Pi Pico. Sender firmware `zve10_uart_od 15` provides
 PIO/DMA transmission, open-drain output and GP27 reset.

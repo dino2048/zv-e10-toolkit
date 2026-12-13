@@ -1,6 +1,6 @@
 # Sony ZV-E10 服务接口与 BootROM 工具
 
-**简体中文** | [English](README.md)
+**简体中文** | [English](README.md) | [Tiếng Việt](README.vi.md)
 
 本仓库提供 Sony ZV-E10 的两组工具。
 

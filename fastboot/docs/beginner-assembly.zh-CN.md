@@ -1,6 +1,6 @@
 # 零基础：ZV-E10 Fastboot 救砖硬件组装教程与 AI 救砖提示词
 
-[English](beginner-assembly.md) | **简体中文** · [Fastboot 入口](../README.zh-CN.md) · [精简接线图](hardware.zh-CN.md) · [分区恢复说明](recovery.zh-CN.md)
+[English](beginner-assembly.md) | **简体中文** | [Tiếng Việt](beginner-assembly.vi.md) · [Fastboot 入口](../README.zh-CN.md) · [精简接线图](hardware.zh-CN.md) · [分区恢复说明](recovery.zh-CN.md)
 
 本教程面向**没有任何电子、焊接或单片机基础**的用户，手把手教你用 **Raspberry Pi Pico、面包板、杜邦线、电阻和 24pin USB-C 公头转接板** 组装出一套用于让 Sony ZV-E10 进入 fastboot 模式的 BootROM 注入硬件，并在文末提供一套基于本仓库规则编写的 **AI Agent 救砖提示词**，方便你在相机被改坏（无法启动 Linux）时安全排错与恢复。
 
