@@ -2,10 +2,10 @@
 
 [简体中文](upload-file.zh-CN.md) | **English**
 
-`upload-file` transfers one 1–65536 byte regular file into an authenticated
-service session and stores it under `/setting/zvc/` on the camera. It exists
-for projects that deploy on-camera plugin components; it is not a general
-arbitrary-path writer.
+`upload-file` transfers one 1–1,048,576 byte (up to 1 MiB) regular file into an
+authenticated service session and stores it under `/setting/zv*/` (e.g.
+`/setting/zvc/`, `/setting/zvm/`) on the camera. It exists for projects that
+deploy on-camera plugin components; it is not a general arbitrary-path writer.
 
 ## Requirements
 
@@ -30,12 +30,14 @@ A successful reply contains the destination, byte count, SHA-256 and
 ## Checks and scope
 
 - The destination must be one or two simple path segments under
-  `/setting/zvc/`; `..`, symlinks and other directories are refused.
+  `/setting/zv*/`; `..`, symlinks and other directories are refused.
 - The client stages the payload in the private session directory; the server
-  checks length and SHA-256, then transfers it: on 2.03 via Jiritsu `SET_FILE2`
-  into the session RAM directory and a camera-side copy; on 2.02 via one
-  FileControl WRITE (`pFunc 0xff01`) straight to the destination. Both
-  paths compare the whole file on the camera.
+  checks length (up to 1 MiB) and SHA-256, then transfers it in <=60 KiB chunks:
+  on 2.03 via verified Jiritsu `SET_FILE2` into the session RAM directory; on
+  2.02 via FileControl WRITE (`pFunc 0xff01`). Files are staged into a sibling
+  temporary file under `/setting/zv*/`, verified by camera-side SHA-256 on
+  multi-chunk uploads, promoted atomically with `mv -f`, and read back byte for
+  byte by the host.
 - A rejected request (path, size or hash) returns a structured error without
   closing the session; a transfer or readback failure stops as an unknown
   state and is not retried automatically.
@@ -44,7 +46,10 @@ A successful reply contains the destination, byte count, SHA-256 and
 
 ## Measured
 
-2026-11-27, Windows 10, ZV-E10 2.02 (`30110_05.2025031501`, terminal) and 2.03
-(`30110_06.2026060501`, Jiritsu): a 38,832-byte file transferred and was read
-back in about 0.37 seconds on 2.02 and 1.3 seconds on 2.03. The same content
-over shell chunks took hundreds of commands (about one command per second).
+- 2026-11-27, Windows 10, ZV-E10 2.02 (`30110_05.2025031501`, terminal) and 2.03
+  (`30110_06.2026060501`, Jiritsu): a 38,832-byte single-chunk file transferred
+  and was read back in about 0.37 seconds on 2.02 and 1.3 seconds on 2.03.
+- 2026-12-17, Windows 10, ZV-E10 2.03 (`30110_06.2026060501`, Jiritsu): a
+  153,600-byte (150 KiB) 3-chunk upload staged atomically, passed camera-side
+  SHA-256 verification and byte-for-byte host readback in 2.55 seconds (FW 2.02
+  multi-chunk path is covered by offline unit tests).

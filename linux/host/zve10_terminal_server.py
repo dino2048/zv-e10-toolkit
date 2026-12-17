@@ -233,9 +233,10 @@ def serve(session: Path, write_mode: bool, allow_module_ops: bool,
         "firmware": firmware,
     }
     if write_mode:
-        # Verified single-file transfer: SET_FILE2 on Jiritsu, FileControl
-        # WRITE on the 2.02 terminal backend. See zve10_upload.py for scope.
-        state["upload"] = {"action": "upload-file", "max_bytes": 65536,
+        # Verified single-file transfer: chunked SET_FILE2 on Jiritsu,
+        # FileControl WRITE on the 2.02 terminal backend. See zve10_upload.py.
+        state["upload"] = {"action": "upload-file", "max_bytes": 1048576,
+                           "chunk_bytes": 61440,
                            "dest_scope": "/setting/zv*/",
                            "backend": backend_name}
     publish(session / "state.json", state)
@@ -357,6 +358,14 @@ def serve(session: Path, write_mode: bool, allow_module_ops: bool,
                         result.pop("raw", None)
                         result["sequence"] = state["commands_completed"]
                         publish(responses / request_path.name, result)
+                        state["state"] = "ready"
+                        state.pop("action", None)
+                        last = time.monotonic()
+                        publish(session / "state.json", state)
+                    except common.RecoverableCommandError as exc:
+                        publish(responses / request_path.name,
+                                {"action": "shell", "command": command,
+                                 "error": str(exc), "recoverable": True})
                         state["state"] = "ready"
                         state.pop("action", None)
                         last = time.monotonic()

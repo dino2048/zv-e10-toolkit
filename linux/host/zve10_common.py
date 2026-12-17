@@ -29,6 +29,10 @@ FILE_CONTROL_READ = 2
 TERMINAL_OUTPUT_LIMIT = 128 * 1024
 
 
+class RecoverableCommandError(ValueError):
+    """Command rejection or bounded output overflow with a synchronized channel."""
+
+
 def _patch_libusb() -> None:
     """Point PyUSB at a host libusb DLL/dylib when discovery is insufficient.
 

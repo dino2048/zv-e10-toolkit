@@ -14,6 +14,7 @@ from zve10_read_file_jiritsu import read_file
 FIRMWARES = {'2.02': b'30110_05.2025031501', '2.03': b'30110_06.2026060501'}
 REGIONS = {'/dev/nflasha5': 62914560}  # WBI keeps its exact independent guard.
 PAYLOAD_SHA = 'c22deba2d43a6643c628a0dd5e7f524fa7b50dcc766fcee0eb37d667895c4b24'
+SHELL_OUTPUT_LIMIT = 61440  # Camera-side cap leaving headroom under 64 KiB GET_FILE.
 
 class BackupCancelled(Exception):
     pass
@@ -83,12 +84,23 @@ echo $$ >'{r}/pid' || exit 35
 mv '{r}/ready.tmp' '{r}/ready' || exit 36
 while :; do
  if [ -f '{r}/input' ] && [ -f '{r}/go' ]; then
+  __zv_seq=$(cat '{r}/go')
+  case "$__zv_seq" in ''|*[!0-9]*) __zv_seq=0;; esac
+  rm -f '{r}'/output.* '{r}/output.tmp'
   mv '{r}/input' '{r}/current' || exit 33
   . '{r}/current' >'{r}/output.tmp' 2>&1
-  zv_rc=$?
-  printf '\\n__ZV_RC__:%s\\n' "$zv_rc" >>'{r}/output.tmp'
-  mv '{r}/output.tmp' '{r}/output'
-  rm '{r}/current'
+  __zv_rc=$?
+  __zv_sz=$(busybox wc -c '{r}/output.tmp' 2>/dev/null)
+  set -- $__zv_sz
+  __zv_sz=$1
+  case "$__zv_sz" in ''|*[!0-9]*) __zv_sz=0;; esac
+  if [ "$__zv_sz" -gt {SHELL_OUTPUT_LIMIT} ]; then
+   printf '__ZV_CMD_%s__\\n__ZV_OVERFLOW__:%s\\n__ZV_RC__:%s\\n' "$__zv_seq" "$__zv_sz" "$__zv_rc" >'{r}/output.tmp'
+  else
+   printf '\\n__ZV_RC__:%s\\n' "$__zv_rc" >>'{r}/output.tmp'
+  fi
+  mv '{r}/output.tmp' "{r}/output.$__zv_seq"
+  rm -f '{r}/current'
  else
   sleep "${{ZV_POLL:-1}}"
  fi
@@ -154,28 +166,38 @@ done
 
     def command(self, label, command, timeout=60):
         if not self.started or not isinstance(command, str) or not command.isascii() or len(command) > 8192:
-            raise ValueError('Invalid root command or inactive session')
+            raise common.RecoverableCommandError('Invalid root command or inactive session')
         if re.search(r'\b(exit|exec|kill|trap|return)\b', command):
-            raise ValueError('Do not terminate/replace the persistent shell; close service and power-cycle')
+            raise common.RecoverableCommandError('Do not terminate/replace the persistent shell; close service and power-cycle')
         self.number += 1
         marker = '__ZV_CMD_%d__' % self.number
+        out_path = '%s/output.%d' % (self.ram, self.number)
         if self.number > 1:
             # Root removes the marker after output is safely read by the host.
             jcmd(self.camera, 15, b'\0' + ('/tmp/jiritsu/../..'+self.ram+'/go').encode() + b'\0')
             jcmd(self.camera, 18, b'\0\xff')
         upload_verified(self.camera, self.ram+'/input',
                         ("printf '%s\\n'\n" % marker + command + '\n').encode())
-        upload_verified(self.camera, self.ram+'/go', b'go\n')
+        upload_verified(self.camera, self.ram+'/go', ('%d\n' % self.number).encode())
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             try:
-                data = read_file(self.camera, self.ram+'/output', 65536)
+                data = read_file(self.camera, out_path, 65536)
                 if data.startswith((marker+'\n').encode()):
                     end = re.search(rb'\n__ZV_RC__:(\d+)\n$', data)
                     if end:
+                        body = data[len(marker)+1:end.start()]
+                        overflow = re.fullmatch(rb'__ZV_OVERFLOW__:(\d+)', body)
+                        if overflow:
+                            raise common.RecoverableCommandError(
+                                'Shell output exceeded %d bytes (%d bytes produced, exit_code=%d); session remains ready'
+                                % (SHELL_OUTPUT_LIMIT, int(overflow[1]), int(end[1]))
+                            )
                         return {'name': label, 'command': command, 'exit_code': int(end[1]),
-                                'output': data[len(marker)+1:end.start()].decode('utf8', 'replace')}
+                                'output': body.decode('utf8', 'replace')}
             except RuntimeError as exc:
+                if 'response larger than --max-bytes' in str(exc):
+                    raise common.RecoverableCommandError(str(exc) + '; session remains ready') from exc
                 if '0x10000006' not in str(exc):
                     raise
             time.sleep(.02)

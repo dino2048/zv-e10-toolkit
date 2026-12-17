@@ -28,6 +28,7 @@ import zve10_common as common
 
 JIRITSU_BLOCK = 0x1001
 JIRITSU_GET_FILE = 0x4008
+SUPPORTED_VERSIONS = (b"30110_05.2025031501", b"30110_06.2026060501")
 
 
 def derive_key() -> bytes:
@@ -63,6 +64,13 @@ def read_file(camera, path: str, max_bytes: int) -> bytes:
     return decrypt(body)
 
 
+def check_version(camera) -> bytes:
+    version = read_file(camera, "/version.txt", 64).strip()
+    if version not in SUPPORTED_VERSIONS:
+        raise RuntimeError("unexpected camera version: %r" % (version,))
+    return version
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -76,7 +84,7 @@ def main() -> None:
 
     def callback(camera):
         camera.readHasp()
-        common.check_version(camera)
+        check_version(camera)
         data = read_file(camera, args.path, args.max_bytes)
         result["data"] = data
 

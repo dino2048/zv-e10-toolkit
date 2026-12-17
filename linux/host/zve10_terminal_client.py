@@ -84,8 +84,8 @@ def stage_upload(session: Path, source: Path, dest: str, mode: str,
     validates the destination and reads the payload back before answering.
     """
     data = Path(source).read_bytes()
-    if not 0 < len(data) <= 65536:
-        raise ValueError('upload size must be 1..65536 bytes')
+    if not 0 < len(data) <= 1048576:
+        raise ValueError('upload size must be 1..1048576 bytes')
     uploads = session / 'uploads'
     uploads.mkdir(mode=0o700, exist_ok=True)
     name = uuid.uuid4().hex + '.bin'
@@ -120,7 +120,7 @@ def main() -> None:
     requests.add_argument('--cancel-backup', action='store_true',
                         help='request cancellation at the next data-block boundary')
     requests.add_argument('--upload-file', type=Path,
-                        help='upload one local file (1..65536 bytes) through the session')
+                        help='upload one local file (1..1048576 bytes) through the session')
     parser.add_argument('--upload-dest',
                         help='camera path for --upload-file, e.g. /setting/zvc/file.bin')
     parser.add_argument('--upload-mode', choices=('600', '644', '755'), default='644',
