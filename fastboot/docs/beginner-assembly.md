@@ -222,6 +222,11 @@ USB-C male plug (24-pin breakout, both A and B sides exposed)
 | **D−** | Pin 34 · `GP28` → 470 Ω (optional) | `A7` | `B7` | Move with D+ to the same side |
 | **CC1 + CC2** | `GND` → 5.1 kΩ | `A5` (CC1) | `B5` (CC2) | Connect both pins |
 
+**Check connections before swapping pins**
+
+1. Disconnect USB and any other power from the Pico and unplug the USB-C breakout from the camera. Check that the Pico headers and both leads of each resistor sit firmly in the correct breadboard holes. Check both ends of every jumper wire.
+2. If you have a multimeter, keep power disconnected. Use **continuity mode** to test each jumper end to end and each direct connection without a resistor. If continuity drops when you gently wiggle a connector, reseat or replace the wire. Lift one lead of each resistor and use **resistance mode** to check for about `470 Ω` or `5.1 kΩ` as appropriate. A silent continuity tester across a resistor does not prove an open circuit.
+
 ---
 
 ## 7. Copy-Paste AI Agent Prompts for Brick Recovery
@@ -291,6 +296,7 @@ Something went wrong while entering fastboot on my ZV-E10. Help me diagnose it r
 - Camera screen and LED behavior: [e.g. "Mass Storage screen, no reboot" / "1 long 4 short blink" / "no response"]
 - Console output or log path: [paste output or path]
 Cross-check PROTOCOL.md error blink codes and hardware.md wiring points, and give me the smallest next check to isolate the fault.
+Before swapping pins, guide me through disconnecting power and the camera and checking the Pico headers, resistors and both ends of each jumper. If I have a multimeter, help me test direct connections for continuity and measure resistor values in resistance mode.
 If you suspect poor contact, guide me through equivalent USB-C breakout pin combinations. Power down before each change, change one thing at a time and test with reset_only.py. Do not blindly repeat injection.
 ```
 
