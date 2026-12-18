@@ -212,6 +212,16 @@ USB-C male plug (24-pin breakout, both A and B sides exposed)
      3. **Try alternate `D+/D−` or `VBUS` pins**: swap `D+/D−` together from **`A6/A7`** to **`B6/B7`** (or unplug the 24-pin plug, flip it 180°, and re-insert); if power contact seems unreliable, also try the other `VCC` pins (**`A4`**, **`A9`**, **`B4`**, **`B9`**).
 4. **Enter Fastboot (SRAM only)**: once reset works, follow the [long-session guide](long-session.md) to run `inject_payload.py` → watch for the **0.4 s long LED flash** → swap to a normal USB-C cable to the computer **within 30 seconds** → run `host/bootstrap.py` to load `stage2` → use standard `fastboot` commands.
 
+> **Unable to enter Fastboot?** Whether working alone or with an AI agent, try several equivalent pin combinations on the USB-C breakout if you suspect poor contact with the Pico. Power down and unplug the breakout before each change. Keep the Pico pins fixed and change one thing at a time. Try another GND (avoid SGND), then move D+/D− together from A6/A7 to B6/B7, then try another VBUS if needed. After each change, test with `reset_only.py` and record the wiring and result.
+
+| Signal | Pico side (fixed) | Side A | Side B | Wiring rule |
+|---|---|---|---|---|
+| **GND** | Pin 38 · `GND` | `A1` / `A12` | `B1` / `B12` | Choose one of four, avoid `SGND` |
+| **VBUS / VCC** | Pin 40 · `VBUS` | `A4` / `A9` | `B4` / `B9` | Choose one of four |
+| **D+** | Pin 32 · `GP27` → 470 Ω (required) | `A6` | `B6` | Move with D− to the same side |
+| **D−** | Pin 34 · `GP28` → 470 Ω (optional) | `A7` | `B7` | Move with D+ to the same side |
+| **CC1 + CC2** | `GND` → 5.1 kΩ | `A5` (CC1) | `B5` (CC2) | Connect both pins |
+
 ---
 
 ## 7. Copy-Paste AI Agent Prompts for Brick Recovery
@@ -281,6 +291,7 @@ Something went wrong while entering fastboot on my ZV-E10. Help me diagnose it r
 - Camera screen and LED behavior: [e.g. "Mass Storage screen, no reboot" / "1 long 4 short blink" / "no response"]
 - Console output or log path: [paste output or path]
 Cross-check PROTOCOL.md error blink codes and hardware.md wiring points, and give me the smallest next check to isolate the fault.
+If you suspect poor contact, guide me through equivalent USB-C breakout pin combinations. Power down before each change, change one thing at a time and test with reset_only.py. Do not blindly repeat injection.
 ```
 
 ### Scenario F: Camera Still Boots Into Linux Service Mode (No Fastboot Hardware Needed)
