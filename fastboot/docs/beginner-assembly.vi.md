@@ -238,6 +238,21 @@ Dù bạn đặt breadboard xoay ngang (như sơ đồ 1:1 ở trên) hay đặt
      3. **Thử cặp `D+/D−` hoặc chân `VBUS` dự phòng**: đổi cả cặp `D+/D−` từ **`A6/A7`** sang **`B6/B7`** (hoặc rút đầu đực 24 pin ra, xoay 180° rồi cắm lại); nếu nghi ngờ tiếp xúc nguồn chập chờn, thử đổi sang các chân `VCC` khác (**`A4`**, **`A9`**, **`B4`**, **`B9`**).
 4. **Vào Fastboot (chỉ nạp SRAM)**: khi kiểm tra reset đã ổn định, làm theo [hướng dẫn phiên làm việc dài](long-session.vi.md) để chạy `inject_payload.py` → canh **nháy LED dài 0,4 giây** → đổi sang cắm cáp USB-C thường nối máy ảnh vào máy tính **trong vòng 30 giây** → chạy `host/bootstrap.py` để nạp `stage2` → sử dụng các lệnh `fastboot` tiêu chuẩn.
 
+> **Không vào được Fastboot?** Dù tự kiểm tra hay nhờ AI Agent hỗ trợ, nếu nghi ngờ kết nối giữa Pico và bo chuyển USB-C tiếp xúc kém, hãy thử vài tổ hợp chân cùng chức năng trên bo chuyển. Trước mỗi lần đổi, hãy ngắt nguồn và rút bo chuyển. Giữ nguyên các chân phía Pico và mỗi lần chỉ đổi một mục. Thử chân GND khác (tránh SGND), sau đó chuyển cả cặp D+/D− từ A6/A7 sang B6/B7, rồi thử chân VBUS khác nếu cần. Sau mỗi lần đổi, kiểm tra bằng `reset_only.py` và ghi lại cách đấu dây cùng kết quả.
+
+| Tín hiệu | Phía Pico (giữ nguyên) | Mặt A | Mặt B | Cách đấu |
+|---|---|---|---|---|
+| **GND** | Pin 38 · `GND` | `A1` / `A12` | `B1` / `B12` | Chọn 1 trong 4, tránh `SGND` |
+| **VBUS / VCC** | Pin 40 · `VBUS` | `A4` / `A9` | `B4` / `B9` | Chọn 1 trong 4 |
+| **D+** | Pin 32 · `GP27` → 470 Ω (bắt buộc) | `A6` | `B6` | Đổi cùng D− sang cùng một mặt |
+| **D−** | Pin 34 · `GP28` → 470 Ω (tùy chọn) | `A7` | `B7` | Đổi cùng D+ sang cùng một mặt |
+| **CC1 + CC2** | `GND` → 5.1 kΩ | `A5` (CC1) | `B5` (CC2) | Nối cả hai chân |
+
+**Kiểm tra tiếp xúc trước khi đổi chân**
+
+1. Rút cáp USB và ngắt mọi nguồn điện khác của Pico, rồi rút bo chuyển USB-C khỏi máy ảnh. Kiểm tra xem hàng chân Pico và hai chân mỗi điện trở đã cắm chắc, đúng lỗ trên breadboard chưa. Kiểm tra cả hai đầu từng dây Dupont.
+2. Nếu có đồng hồ vạn năng, vẫn ngắt nguồn và dùng **thang đo thông mạch** để kiểm tra hai đầu từng dây Dupont và từng đoạn nối trực tiếp không qua điện trở. Nếu tiếp xúc chập chờn khi lay nhẹ đầu dây, hãy cắm lại hoặc thay dây. Rút một chân điện trở và dùng **thang đo điện trở** để kiểm tra giá trị có gần `470 Ω` hoặc `5.1 kΩ` theo sơ đồ không. Đồng hồ không kêu khi đo qua điện trở chưa đủ để kết luận đứt mạch.
+
 ---
 
 ## 7. Bộ prompt AI Agent chép-dán để cứu brick máy ảnh
@@ -307,6 +322,8 @@ Có trục trặc xảy ra khi đưa chiếc ZV-E10 của mình vào chế độ
 - Biểu hiện màn hình và đèn LED máy ảnh: [ví dụ "Hiện Mass Storage không tự reboot" / "1 nháy dài 4 nháy ngắn" / "không phản hồi"]
 - Kết quả trên cửa sổ lệnh hoặc đường dẫn log: [dán output hoặc đường dẫn]
 Hãy đối chiếu bảng mã lỗi nháy đèn trong PROTOCOL.md và các điểm đấu dây trong hardware.vi.md, rồi chỉ cho mình bước kiểm tra nhỏ nhất tiếp theo để khoanh vùng lỗi.
+Trước khi đổi chân, hãy hướng dẫn mình ngắt nguồn, rút bo chuyển khỏi máy ảnh và kiểm tra độ chắc của hàng chân Pico, điện trở và hai đầu từng dây Dupont. Nếu có đồng hồ vạn năng, hãy hướng dẫn mình đo thông mạch các đoạn nối trực tiếp và đo trị số điện trở bằng thang đo điện trở.
+Nếu nghi ngờ tiếp xúc kém, hãy hướng dẫn mình thử các tổ hợp chân cùng chức năng trên bo chuyển USB-C. Ngắt nguồn trước mỗi lần đổi, mỗi lần chỉ đổi một mục rồi kiểm tra bằng reset_only.py. Không lặp lại bước inject một cách mù quáng.
 ```
 
 ### Tình huống F: Máy ảnh vẫn khởi động vào được chế độ dịch vụ Linux (không cần phần cứng Fastboot)
